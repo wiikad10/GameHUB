@@ -210,7 +210,7 @@ function mathRush(){clr();M.append(back(),E("h2","","Math Rush"));
 /* ---------- DRAW & GUESS (online) ---------- */
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\s]/g,"");
 async function drawGame(code){clr();M.append(back(),E("h2","","Draw & Guess"),E("p","mu","Room "+code));
- const r=await room("draw",code);if(!r){noRoom();return}
+ const r=await room("draw",code);if(!r)return
  const me=()=>r.peers().find(p=>p.isMe)?.peer,host=()=>sorted(r)[0]?.peer,isH=()=>host()==me();
  const pn=p=>r.peers().find(x=>x.peer==p)?.presence?.name||"Player";
  let st={ph:"lobby",dr:"",turn:0,order:[],pts:{},gu:[],fd:[],clear:0},mw=-1,H={w:-1,tm:0},ik="",won=false,col="#000",down=false,lx=0,ly=0;
@@ -283,9 +283,12 @@ function lobby(game,title,start){clr();
  j.onclick=()=>go(inp.value);c.onclick=()=>go(String(1000+Math.random()*9000|0));inp.onkeydown=e=>{if(e.key=="Enter")j.onclick()};
  if(AU){const f=E("div","box");f.append(E("b","","👥 Invite a friend"));const fl=E("div","fl");fl.dataset.game=game;let pc=String(1000+Math.random()*9000|0);fl.code=()=>pc;fl.go=go;f.append(fl);M.append(f);fillFriends(fl)}}
 async function room(game,code){
- const c=await claude.use("room");if(!c)return null;
- const r=await c.join(game+"-"+code);r.presence({name:nm(),av:S.av});return r}
-const noRoom=()=>{M.append(E("p","msg","Online play needs the page opened in Claude while signed in. Friends must open the same link too."))};
+ if(typeof claude==="undefined"||!claude||typeof claude.use!=="function"){noRoom();return null}
+ try{const c=await claude.use("room");if(!c){noRoom();return null}
+  const r=await c.join(game+"-"+code);if(!r)throw Error("The room service did not return a room.");
+  r.presence({name:nm(),av:S.av});return r
+ }catch(e){M.append(E("p","err","Could not join room: "+String(e&&e.message||e)));return null}}
+const noRoom=()=>{M.append(E("p","msg","Online play requires this page to be opened in Claude while signed in. Both players must use the same game and room code."))};
 const sorted=r=>[...r.peers()].filter(p=>p.presence&&p.presence.name&&p.kind!="agent").sort((a,b)=>a.peer<b.peer?-1:1);
 
 /* ---------- XO ---------- */
@@ -304,7 +307,7 @@ function xoAI(){clr();M.append(back(),E("h2","","XO vs Computer"),E("p","mu","Yo
   const w2=winner(b);if(w2){msg.textContent=w2=="draw"?"It’s a draw!":w2=="X"?"🎉 You win!":"Computer wins";if(w2=="X")win("XO");const r=E("button","p","Again");r.onclick=xoAI;msg.append(" ",r)}else msg.textContent=""};
  draw()}
 async function xoOnline(code){clr();M.append(back(),E("h2","","XO · Room "+code));
- const r=await room("xo",code);if(!r){noRoom();return}
+ const r=await room("xo",code);if(!r)return
  let paid=0,b=Array(9).fill(""),turn="X";const top=E("div","pl"),box=E("div"),msg=E("div","msg");M.append(top,box,msg);
  const idx=p=>sorted(r).findIndex(x=>x.peer==p),mine=()=>["X","O"][idx(r.peers().find(p=>p.isMe)?.peer)];
  const draw=()=>{top.textContent="";sorted(r).forEach((p,k)=>top.append(E("span","chip",(k<2?"XO"[k]+" · ":"👀 ")+p.presence.av+" "+p.presence.name)));
@@ -318,7 +321,7 @@ async function xoOnline(code){clr();M.append(back(),E("h2","","XO · Room "+code
 
 /* ---------- MAFIA ---------- */
 async function mafia(code){clr();M.append(back(),E("h2","","Mafia · Room "+code));
- const r=await room("mafia",code);if(!r){noRoom();return}
+ const r=await room("mafia",code);if(!r)return
  let pd="",st={phase:"lobby",alive:[],names:{},day:0,msg:"",winner:"",roles:null},my="",acted="",H={roles:{},kill:null,save:null,votes:{}};
  const meP=()=>r.peers().find(p=>p.isMe),me=()=>meP()?.peer,isHost=()=>sorted(r)[0]?.peer==me();
  const nmOf=p=>st.names[p]||r.peers().find(x=>x.peer==p)?.presence?.name||"Player";
@@ -409,7 +412,7 @@ function c4ai(){clr();M.append(back(),E("h2","","Connect 4 vs Computer"),E("p","
   const w=c4w(b);msg.textContent=w?(w=="draw"?"Draw!":w=="R"?"🎉 You win!":"Computer wins"):"";
   if(w){if(w=="R")win("Connect 4");const r=E("button","p","Again");r.onclick=c4ai;msg.append(" ",r)}};draw()}
 async function c4on(code){clr();M.append(back(),E("h2","","Connect 4 · Room "+code));
- const r=await room("c4",code);if(!r){noRoom();return}
+ const r=await room("c4",code);if(!r)return
  let paid=0,b=Array(42).fill(""),turn="R";const top=E("div","pl"),box=E("div"),msg=E("div","msg");M.append(top,box,msg);
  const idx=p=>sorted(r).findIndex(x=>x.peer==p),mine=()=>["R","Y"][idx(r.peers().find(p=>p.isMe)?.peer)],ic=p=>p=="R"?"🔴":"🟡";
  const draw=()=>{top.textContent="";sorted(r).forEach((p,k)=>top.append(E("span","chip",(k<2?ic("RY"[k]):"👀")+" "+p.presence.av+" "+p.presence.name)));
