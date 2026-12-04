@@ -56,6 +56,25 @@ main{position:relative;z-index:1}
 .badge.on::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);animation:pulse 1.8s infinite}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.row>input{flex:1;min-width:120px}
 .grid{display:grid;gap:6px;justify-content:center;margin:14px 0}
+.chess-frame{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;grid-template-rows:24px minmax(0,1fr) 24px;gap:0;width:min(96vw,520px);aspect-ratio:1;margin:14px auto;padding:8px;border-radius:20px;background:#7da8d7}
+.chess-files,.chess-ranks{display:grid;align-items:center;justify-items:center;color:#c6ddf7;font-size:clamp(13px,3vw,20px);font-weight:700;line-height:1;direction:ltr}
+.chess-files{grid-template-columns:repeat(8,1fr)}
+.chess-ranks{grid-template-rows:repeat(8,1fr)}
+.chess-files.top{grid-column:2;grid-row:1}
+.chess-files.bottom{grid-column:2;grid-row:3}
+.chess-ranks.left{grid-column:1;grid-row:2}
+.chess-ranks.right{grid-column:3;grid-row:2}
+.chessboard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-column:2;grid-row:2;width:100%;aspect-ratio:1;margin:0;overflow:hidden;border-radius:10px;box-shadow:0 4px 12px rgba(25,57,91,.18);direction:ltr}
+.chess-square{position:relative;width:100%;aspect-ratio:1;border:0;border-radius:0;padding:0;display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;box-shadow:none!important}
+.chess-square.light{background:#a7c7eb}
+.chess-square.dark{background:#7da8d7}
+.chess-piece{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:clamp(28px,6.6vw,48px);line-height:1;font-weight:700;pointer-events:none}
+.chess-piece.white{color:#111;-webkit-text-stroke:1.5px #fff;text-shadow:0 1px 1px #fff}
+.chess-piece.black{color:#000;-webkit-text-fill-color:#000;-webkit-text-stroke:0;text-shadow:none}
+.chess-square.selected{outline:4px solid var(--ac);outline-offset:-4px}
+.chess-square.move::after{content:"";position:absolute;width:26%;aspect-ratio:1;border-radius:50%;background:rgba(31,65,101,.48);pointer-events:none}
+.chess-square.move.capture::after{width:82%;background:transparent;border:4px solid rgba(31,65,101,.55)}
+.chess-square:hover{transform:none!important}
 .cell{width:52px;height:52px;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;border-radius:10px;text-transform:uppercase;background:var(--card);transition:transform .15s}
 .cell.fill{border-color:var(--ac);animation:pop .14s ease}
 .ok{background:var(--ok);color:#fff;border-color:var(--ok)}.mid{background:var(--mid);color:#fff;border-color:var(--mid)}.no{background:var(--no);color:#fff;border-color:var(--no)}
@@ -219,6 +238,7 @@ function home(){clr();
   ["🔢","2048","Solo · slide & merge",g2048,"arcade",false],
   ["✊","Rock Paper Scissors","First to 3",rps,"arcade",false],
   ["❓","Trivia","Solo · 8 questions",trivia,"words",false],
+  ["♟️","Chess","Two players · local",chess,"online",false],
   ["🏷️","Logo Guess","Solo · clues",logoG,"words",false],
   ["⚽","Football Stars","Solo · clues",footG,"words",false],
   ["🍥","Anime Guess","Solo · clues",animeG,"words",false],
@@ -314,6 +334,7 @@ function word(){clr();
 
 /* ---------- FLAGS ---------- */
 const fl=c=>[...c].map(x=>String.fromCodePoint(127397+x.charCodeAt())).join("");
+Object.assign(T,{"Chess":{fr:"Échecs",ar:"الشطرنج"},"Two players · local":{fr:"Deux joueurs · local",ar:"لاعبان · محلي"},"New game":{fr:"Nouvelle partie",ar:"لعبة جديدة"}});
 const GD={"flag":[{"n":["France","France","فرنسا"],"s":"<rect x=\"0\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#002654\"/><rect x=\"30\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#fff\"/><rect x=\"60\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#ce1126\"/>"},{"n":["Italy","Italie","إيطاليا"],"s":"<rect x=\"0\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#009246\"/><rect x=\"30\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#fff\"/><rect x=\"60\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#ce2b37\"/>"},{"n":["Ireland","Irlande","أيرلندا"],"s":"<rect x=\"0\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#169b62\"/><rect x=\"30\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#fff\"/><rect x=\"60\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#ff883e\"/>"},{"n":["Ivory Coast","Côte d’Ivoire","ساحل العاج"],"s":"<rect x=\"0\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#f77f00\"/><rect x=\"30\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#fff\"/><rect x=\"60\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#009e60\"/>"},{"n":["Belgium","Belgique","بلجيكا"],"s":"<rect x=\"0\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#000\"/><rect x=\"30\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#fdda24\"/><rect x=\"60\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#ef3340\"/>"},{"n":["Romania","Roumanie","رومانيا"],"s":"<rect x=\"0\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#002b7f\"/><rect x=\"30\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#fcd116\"/><rect x=\"60\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#ce1126\"/>"},{"n":["Nigeria","Nigéria","نيجيريا"],"s":"<rect x=\"0\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#008751\"/><rect x=\"30\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#fff\"/><rect x=\"60\" y=\"0\" width=\"30.1\" height=\"60\" fill=\"#008751\"/>"},{"n":["Germany","Allemagne","ألمانيا"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"20.1\" fill=\"#000\"/><rect x=\"0\" y=\"20\" width=\"90\" height=\"20.1\" fill=\"#d00\"/><rect x=\"0\" y=\"40\" width=\"90\" height=\"20.1\" fill=\"#ffce00\"/>"},{"n":["Netherlands","Pays-Bas","هولندا"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"20.1\" fill=\"#ae1c28\"/><rect x=\"0\" y=\"20\" width=\"90\" height=\"20.1\" fill=\"#fff\"/><rect x=\"0\" y=\"40\" width=\"90\" height=\"20.1\" fill=\"#21468b\"/>"},{"n":["Russia","Russie","روسيا"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"20.1\" fill=\"#fff\"/><rect x=\"0\" y=\"20\" width=\"90\" height=\"20.1\" fill=\"#0039a6\"/><rect x=\"0\" y=\"40\" width=\"90\" height=\"20.1\" fill=\"#d52b1e\"/>"},{"n":["Austria","Autriche","النمسا"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"20.1\" fill=\"#c8102e\"/><rect x=\"0\" y=\"20\" width=\"90\" height=\"20.1\" fill=\"#fff\"/><rect x=\"0\" y=\"40\" width=\"90\" height=\"20.1\" fill=\"#c8102e\"/>"},{"n":["Ukraine","Ukraine","أوكرانيا"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"30.1\" fill=\"#0057b7\"/><rect x=\"0\" y=\"30\" width=\"90\" height=\"30.1\" fill=\"#ffd700\"/>"},{"n":["Indonesia","Indonésie","إندونيسيا"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"30.1\" fill=\"#e70011\"/><rect x=\"0\" y=\"30\" width=\"90\" height=\"30.1\" fill=\"#fff\"/>"},{"n":["Poland","Pologne","بولندا"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"30.1\" fill=\"#fff\"/><rect x=\"0\" y=\"30\" width=\"90\" height=\"30.1\" fill=\"#dc143c\"/>"},{"n":["Japan","Japon","اليابان"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"60\" fill=\"#fff\"/><circle cx=\"45\" cy=\"30\" r=\"18\" fill=\"#bc002d\"/>"},{"n":["Bangladesh","Bangladesh","بنغلاديش"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"60\" fill=\"#006a4e\"/><circle cx=\"40\" cy=\"30\" r=\"18\" fill=\"#f42a41\"/>"},{"n":["Sweden","Suède","السويد"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"60\" fill=\"#006aa7\"/><rect x=\"25\" y=\"0\" width=\"14\" height=\"60\" fill=\"#fecc00\"/><rect x=\"0\" y=\"23\" width=\"90\" height=\"14\" fill=\"#fecc00\"/>"},{"n":["Denmark","Danemark","الدنمارك"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"60\" fill=\"#c8102e\"/><rect x=\"25\" y=\"0\" width=\"14\" height=\"60\" fill=\"#fff\"/><rect x=\"0\" y=\"23\" width=\"90\" height=\"14\" fill=\"#fff\"/>"},{"n":["Norway","Norvège","النرويج"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"60\" fill=\"#ba0c2f\"/><rect x=\"25\" y=\"0\" width=\"14\" height=\"60\" fill=\"#fff\"/><rect x=\"0\" y=\"23\" width=\"90\" height=\"14\" fill=\"#fff\"/><rect x=\"28.5\" y=\"0\" width=\"7\" height=\"60\" fill=\"#00205b\"/><rect x=\"0\" y=\"26.5\" width=\"90\" height=\"7\" fill=\"#00205b\"/>"},{"n":["Finland","Finlande","فنلندا"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"60\" fill=\"#fff\"/><rect x=\"25\" y=\"0\" width=\"14\" height=\"60\" fill=\"#003580\"/><rect x=\"0\" y=\"23\" width=\"90\" height=\"14\" fill=\"#003580\"/>"},{"n":["Switzerland","Suisse","سويسرا"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"60\" fill=\"#d52b1e\"/><rect x=\"39\" y=\"12\" width=\"12\" height=\"36\" fill=\"#fff\"/><rect x=\"27\" y=\"24\" width=\"36\" height=\"12\" fill=\"#fff\"/>"},{"n":["Vietnam","Viêt Nam","فيتنام"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"60\" fill=\"#da251d\"/><polygon points=\"45,13,49.041611394763045,25.437199146677862,62.119017293312766,25.437694101250948,51.53946460604548,33.124800853322135,55.58013454126451,45.56230589874905,45,37.876,34.41986545873549,45.56230589874905,38.46053539395452,33.12480085332214,27.880982706687238,25.43769410125094,40.958388605236955,25.437199146677862\" fill=\"#ff0\"/>"},{"n":["Morocco","Maroc","المغرب"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"60\" fill=\"#c1272d\"/><polygon points=\"45,16,53.8167787843871,43.135254915624216,30.734152255572695,26.364745084375784,59.265847744427305,26.364745084375784,36.1832212156129,43.135254915624216\" fill=\"none\" stroke=\"#006233\" stroke-width=\"2.2\"/>"},{"n":["Algeria","Algérie","الجزائر"],"s":"<rect x=\"0\" y=\"0\" width=\"45\" height=\"60\" fill=\"#006233\"/><rect x=\"45\" y=\"0\" width=\"45\" height=\"60\" fill=\"#fff\"/><mask id=\"cr\"><rect width=\"90\" height=\"60\" fill=\"#fff\"/><circle cx=\"50\" cy=\"30\" r=\"12\" fill=\"#000\"/></mask><circle cx=\"45\" cy=\"30\" r=\"15\" fill=\"#d21034\" mask=\"url(#cr)\"/><polygon points=\"43.5,30,48.68216631111578,28.315995252182063,48.68237254218789,22.867076127786348,51.885333688884224,27.275223080814385,57.06762745781211,25.59161060780645,53.865,30,57.0676274578121,34.408389392193556,51.885333688884224,32.724776919185615,48.6823725421879,37.13292387221365,48.68216631111578,31.684004747817937\" fill=\"#d21034\"/>"},{"n":["Turkey","Turquie","تركيا"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"60\" fill=\"#e30a17\"/><circle cx=\"30\" cy=\"30\" r=\"15\" fill=\"#fff\"/><circle cx=\"34\" cy=\"30\" r=\"12\" fill=\"#e30a17\"/><polygon points=\"41.5,30,46.68216631111578,28.315995252182063,46.68237254218789,22.867076127786348,49.885333688884224,27.275223080814385,55.06762745781211,25.59161060780645,51.865,30,55.0676274578121,34.408389392193556,49.885333688884224,32.724776919185615,46.6823725421879,37.13292387221365,46.68216631111578,31.684004747817937\" fill=\"#fff\"/>"},{"n":["Palestine","Palestine","فلسطين"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"20.1\" fill=\"#000\"/><rect x=\"0\" y=\"20\" width=\"90\" height=\"20.1\" fill=\"#fff\"/><rect x=\"0\" y=\"40\" width=\"90\" height=\"20.1\" fill=\"#007a3d\"/><polygon points=\"0,0 38,30 0,60\" fill=\"#ce1126\"/>"},{"n":["United Arab Emirates","Émirats arabes unis","الإمارات"],"s":"<rect x=\"0\" y=\"0\" width=\"90\" height=\"20.1\" fill=\"#00732f\"/><rect x=\"0\" y=\"20\" width=\"90\" height=\"20.1\" fill=\"#fff\"/><rect x=\"0\" y=\"40\" width=\"90\" height=\"20.1\" fill=\"#000\"/><rect x=\"0\" y=\"0\" width=\"23\" height=\"60\" fill=\"#f00\"/>"}],"logo":[{"n":["Apple","Apple","آبل"],"c":[["Founded in a Californian tech scene in 1976","Fondée en Californie en 1976","تأسست في كاليفورنيا سنة 1976"],["Makes the iPhone","Fabrique l’iPhone","تصنع الآيفون"]]},{"n":["Nike","Nike","نايكي"],"c":[["American sportswear company","Équipementier sportif américain","شركة ملابس رياضية أمريكية"],["Slogan: Just Do It","Slogan : Just Do It","شعارها: Just Do It"]]},{"n":["Adidas","Adidas","أديداس"],"c":[["German sportswear company","Équipementier sportif allemand","شركة رياضية ألمانية"],["Famous for three stripes","Célèbre pour ses trois bandes","مشهورة بالخطوط الثلاثة"]]},{"n":["Toyota","Toyota","تويوتا"],"c":[["Japanese car maker","Constructeur automobile japonais","شركة سيارات يابانية"],["Makes the Corolla","Fabrique la Corolla","تصنع كورولا"]]},{"n":["Samsung","Samsung","سامسونج"],"c":[["South Korean giant","Géant sud-coréen","عملاق كوري جنوبي"],["Makes Galaxy phones","Fabrique les téléphones Galaxy","تصنع هواتف غالاكسي"]]},{"n":["Google","Google","جوجل"],"c":[["Started as a university research project","Né d’un projet de recherche universitaire","بدأت كمشروع بحث جامعي"],["Owns YouTube and Android","Possède YouTube et Android","تملك يوتيوب وأندرويد"]]},{"n":["IKEA","IKEA","إيكيا"],"c":[["Swedish company","Entreprise suédoise","شركة سويدية"],["Furniture you assemble yourself","Des meubles à monter soi-même","أثاث تركّبه بنفسك"]]},{"n":["McDonald’s","McDonald’s","ماكدونالدز"],"c":[["American fast food chain","Chaîne de restauration rapide américaine","سلسلة مطاعم وجبات سريعة أمريكية"],["Sells the Big Mac","Vend le Big Mac","تبيع بيغ ماك"]]},{"n":["Netflix","Netflix","نتفليكس"],"c":[["Began by renting DVDs by post","A débuté en louant des DVD par courrier","بدأت بتأجير أقراص DVD بالبريد"],["Streams Stranger Things","Diffuse Stranger Things","تعرض Stranger Things"]]},{"n":["Sony","Sony","سوني"],"c":[["Japanese electronics company","Entreprise japonaise d’électronique","شركة إلكترونيات يابانية"],["Makes the PlayStation","Fabrique la PlayStation","تصنع بلايستيشن"]]},{"n":["Ferrari","Ferrari","فيراري"],"c":[["Italian sports car maker","Constructeur italien de voitures de sport","شركة سيارات رياضية إيطالية"],["Based in Maranello","Basée à Maranello","مقرها مارانيلو"]]},{"n":["Lego","Lego","ليغو"],"c":[["Danish company","Entreprise danoise","شركة دنماركية"],["Plastic building bricks","Des briques de construction","مكعبات بناء بلاستيكية"]]},{"n":["Nintendo","Nintendo","نينتندو"],"c":[["Started by making playing cards","Fabriquait d’abord des cartes à jouer","بدأت بصناعة أوراق اللعب"],["Home of Mario","La maison de Mario","موطن ماريو"]]},{"n":["Spotify","Spotify","سبوتيفاي"],"c":[["Founded in Sweden","Fondée en Suède","تأسست في السويد"],["Music streaming","Musique en streaming","بث الموسيقى"]]}],"foot":[{"n":["Lionel Messi","Lionel Messi","ليونيل ميسي"],"c":[["Born in Rosario in 1987","Né à Rosario en 1987","ولد في روساريو سنة 1987"],["Spent many years at Barcelona","De longues années au Barça","لعب سنوات طويلة في برشلونة"],["Captain of the 2022 world champions","Capitaine des champions du monde 2022","قائد أبطال العالم 2022"]]},{"n":["Cristiano Ronaldo","Cristiano Ronaldo","كريستيانو رونالدو"],"c":[["Born on the island of Madeira","Né sur l’île de Madère","ولد في جزيرة ماديرا"],["Man United, Real Madrid, Juventus","Man United, Real Madrid, Juventus","مانشستر يونايتد، ريال مدريد، يوفنتوس"],["Won Euro 2016 with Portugal","Champion d’Europe 2016 avec le Portugal","بطل يورو 2016 مع البرتغال"]]},{"n":["Kylian Mbappé","Kylian Mbappé","كيليان مبابي"],"c":[["Born near Paris in 1998","Né près de Paris en 1998","ولد قرب باريس سنة 1998"],["Monaco, PSG, Real Madrid","Monaco, PSG, Real Madrid","موناكو، باريس، ريال مدريد"],["Hat-trick in the 2022 World Cup final","Triplé en finale du Mondial 2022","ثلاثية في نهائي مونديال 2022"]]},{"n":["Neymar","Neymar","نيمار"],"c":[["Brazilian forward","Attaquant brésilien","مهاجم برازيلي"],["Started at Santos","Formé à Santos","بدأ في سانتوس"],["Record transfer to PSG in 2017","Transfert record au PSG en 2017","انتقال قياسي إلى باريس 2017"]]},{"n":["Mohamed Salah","Mohamed Salah","محمد صلاح"],"c":[["Egyptian forward","Attaquant égyptien","مهاجم مصري"],["Played for Basel and Roma","Passé par Bâle et la Roma","لعب لبازل وروما"],["A Liverpool legend","Légende de Liverpool","أسطورة ليفربول"]]},{"n":["Erling Haaland","Erling Haaland","إيرلينغ هالاند"],"c":[["Born in Leeds, plays for Norway","Né à Leeds, joue pour la Norvège","ولد في ليدز ويلعب للنرويج"],["Starred at Dortmund","Révélé à Dortmund","تألق في دورتموند"],["Striker for Manchester City","Buteur de Manchester City","مهاجم مانشستر سيتي"]]},{"n":["Zinedine Zidane","Zinedine Zidane","زين الدين زيدان"],"c":[["Born in Marseille in 1972","Né à Marseille en 1972","ولد في مرسيليا سنة 1972"],["Two headers in the 1998 final","Doublé de la tête en finale 1998","هدفان بالرأس في نهائي 1998"],["Coached Real Madrid","A entraîné le Real Madrid","درّب ريال مدريد"]]},{"n":["Pelé","Pelé","بيليه"],"c":[["Brazilian legend","Légende brésilienne","أسطورة برازيلية"],["Long career at Santos","Longue carrière à Santos","مسيرة طويلة مع سانتوس"],["Won three World Cups","Trois Coupes du monde","فاز بثلاث كؤوس عالم"]]},{"n":["Diego Maradona","Diego Maradona","دييغو مارادونا"],"c":[["Argentine number 10","Numéro 10 argentin","الرقم 10 الأرجنتيني"],["Hero of Napoli","Héros de Naples","بطل نابولي"],["Led his country to the 1986 title","A mené son pays au titre en 1986","قاد بلاده للقب 1986"]]},{"n":["Luka Modrić","Luka Modrić","لوكا مودريتش"],"c":[["Croatian midfielder","Milieu croate","لاعب وسط كرواتي"],["Years at Real Madrid","Des années au Real Madrid","سنوات في ريال مدريد"],["Ballon d’Or 2018","Ballon d’Or 2018","الكرة الذهبية 2018"]]},{"n":["Achraf Hakimi","Achraf Hakimi","أشرف حكيمي"],"c":[["Born in Madrid, plays for Morocco","Né à Madrid, joue pour le Maroc","ولد في مدريد ويلعب للمغرب"],["Attacking right back","Latéral droit offensif","ظهير أيمن هجومي"],["Played for Inter and PSG","Passé par l’Inter et le PSG","لعب لإنتر وباريس"]]},{"n":["Riyad Mahrez","Riyad Mahrez","رياض محرز"],"c":[["Algerian winger born in France","Ailier algérien né en France","جناح جزائري ولد في فرنسا"],["Champion with Leicester in 2016","Champion avec Leicester en 2016","بطل مع ليستر 2016"],["Later played for Manchester City","A ensuite joué à Manchester City","لعب لاحقاً لمانشستر سيتي"]]},{"n":["Robert Lewandowski","Robert Lewandowski","روبرت ليفاندوفسكي"],"c":[["Polish striker","Buteur polonais","مهاجم بولندي"],["Five goals in nine minutes in 2015","Cinq buts en neuf minutes en 2015","خمسة أهداف في تسع دقائق 2015"],["Bayern then Barcelona","Bayern puis Barça","بايرن ثم برشلونة"]]},{"n":["Yassine Bounou","Yassine Bounou","ياسين بونو"],"c":[["Goalkeeper born in Montreal","Gardien né à Montréal","حارس ولد في مونتريال"],["Starred for Sevilla","Révélé au FC Séville","تألق مع إشبيلية"],["Penalty hero for Morocco in 2022","Héros des tirs au but du Maroc en 2022","بطل ركلات الترجيح للمغرب 2022"]]}],"anime":[{"n":["Naruto","Naruto","ناروتو"],"c":[["An orphan ninja wants to lead his village","Un ninja orphelin veut diriger son village","نينجا يتيم يريد قيادة قريته"],["A nine-tailed fox is sealed inside him","Un renard à neuf queues est scellé en lui","بداخله ثعلب بتسعة ذيول"]]},{"n":["One Piece","One Piece","ون بيس"],"c":[["A crew sails in search of a legendary treasure","Un équipage cherche un trésor légendaire","طاقم يبحر بحثاً عن كنز أسطوري"],["The captain’s body stretches like rubber","Le capitaine s’étire comme du caoutchouc","قبطانه جسمه كالمطاط"]]},{"n":["Dragon Ball","Dragon Ball","دراغون بول"],"c":[["A fighter with a tail grows stronger","Un combattant à queue ne cesse de progresser","مقاتل بذيل يزداد قوة"],["Seven orbs grant a wish","Sept boules exaucent un vœu","سبع كرات تحقق أمنية"]]},{"n":["Attack on Titan","L’Attaque des Titans","هجوم العمالقة"],"c":[["Humanity lives behind huge walls","L’humanité vit derrière d’immenses murs","البشرية تعيش خلف أسوار ضخمة"],["Giants devour people","Des géants dévorent les humains","عمالقة يلتهمون البشر"]]},{"n":["Death Note","Death Note","مذكرة الموت"],"c":[["A student finds a deadly notebook","Un lycéen trouve un cahier mortel","طالب يجد دفتراً قاتلاً"],["A genius detective called L hunts him","Le détective L le traque","يطارده المحقق L"]]},{"n":["Demon Slayer","Demon Slayer","قاتل الشياطين"],"c":[["A boy fights to cure his sister","Un garçon veut guérir sa sœur","فتى يقاتل لعلاج أخته"],["He uses breathing sword styles","Il utilise des souffles au sabre","يستخدم أساليب التنفس بالسيف"]]},{"n":["Hunter x Hunter","Hunter x Hunter","القناص"],"c":[["A boy takes a dangerous exam to find his father","Un garçon passe un examen pour trouver son père","فتى يخوض امتحاناً خطيراً ليجد أباه"],["Powers are called Nen","Les pouvoirs s’appellent le Nen","القوى تسمى نين"]]},{"n":["Detective Conan","Détective Conan","المحقق كونان"],"c":[["A teen detective is shrunk into a child","Un détective lycéen rajeunit en enfant","محقق مراهق يتحول إلى طفل"],["A secret black-clad organisation","Une organisation vêtue de noir","منظمة سرية ترتدي الأسود"]]},{"n":["Captain Tsubasa","Olive et Tom","الكابتن ماجد"],"c":[["A boy dreams of winning the World Cup","Un garçon rêve de gagner le Mondial","فتى يحلم بكأس العالم"],["The ball is his best friend","Le ballon est son meilleur ami","الكرة صديقته المفضلة"]]},{"n":["Jujutsu Kaisen","Jujutsu Kaisen","جوجوتسو كايسن"],"c":[["A student swallows a cursed finger","Un lycéen avale un doigt maudit","طالب يبتلع إصبعاً ملعوناً"],["Sorcerers fight curses","Des exorcistes combattent des fléaux","سحرة يحاربون اللعنات"]]},{"n":["My Hero Academia","My Hero Academia","أكاديمية بطلي"],"c":[["Most people have a superpower","La plupart des gens ont un pouvoir","معظم الناس لديهم قوى خارقة"],["A powerless boy inherits one","Un garçon sans pouvoir en hérite un","فتى بلا قوة يرث واحدة"]]},{"n":["Fullmetal Alchemist","Fullmetal Alchemist","الخيميائي المعدني"],"c":[["Two brothers practise alchemy","Deux frères pratiquent l’alchimie","أخوان يمارسان الخيمياء"],["One soul is bound to armour","Une âme est liée à une armure","روح أحدهما مربوطة بدرع"]]}],"draw":[["Cat","Chat","قطة"],["House","Maison","منزل"],["Sun","Soleil","شمس"],["Car","Voiture","سيارة"],["Tree","Arbre","شجرة"],["Fish","Poisson","سمكة"],["Pizza","Pizza","بيتزا"],["Plane","Avion","طائرة"],["Football","Ballon de foot","كرة قدم"],["Umbrella","Parapluie","مظلة"],["Camel","Chameau","جمل"],["Rocket","Fusée","صاروخ"],["Glasses","Lunettes","نظارات"],["Mountain","Montagne","جبل"],["Bicycle","Vélo","دراجة"],["Key","Clé","مفتاح"],["Crown","Couronne","تاج"],["Snake","Serpent","ثعبان"],["Ice cream","Glace","مثلجات"],["Lighthouse","Phare","منارة"],["Butterfly","Papillon","فراشة"],["Guitar","Guitare","قيثارة"]]};
 const li=()=>({en:0,fr:1,ar:2})[LANG];
 const svgF=(s,w)=>{const e=document.createElement('span');e.innerHTML='<svg viewBox="0 0 90 60" width="'+w+'" style="border:1px solid #8884;border-radius:4px;display:block;margin:auto">'+s+'</svg>';return e};
@@ -794,6 +815,111 @@ function snake(){clr();
  const iv=setInterval(tick,130);cleanup=()=>clearInterval(iv);
  let sx,sy;cv.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};cv.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;if(Math.abs(dx)>Math.abs(dy))set(dx<0?-1:1,0);else set(0,dy<0?-1:1)};
  onkey=e=>{if(e.key===' '){e.preventDefault();pb.onclick();return}const m={ArrowLeft:[-1,0],a:[-1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowRight:[1,0],d:[1,0]}[e.key];if(m){e.preventDefault();set(...m)}};tick()}
+
+/* ---------- CHESS ---------- */
+function chess(){clr();
+ const pieces={r:"♜",n:"♞",b:"♝",q:"♛",k:"♚",p:"♟",R:"♖",N:"♘",B:"♗",Q:"♕",K:"♔",P:"♙"};
+ let board=[
+  "r","n","b","q","k","b","n","r",
+  "p","p","p","p","p","p","p","p",
+  "","","","","","","","",
+  "","","","","","","","",
+  "","","","","","","","",
+  "","","","","","","","",
+  "P","P","P","P","P","P","P","P",
+  "R","N","B","Q","K","B","N","R"
+ ],white=true,selected=-1,over=false;
+ const msg=E("div","msg"),frame=E("div","chess-frame"),grid=E("div","chessboard"),newb=E("button","p","New game");
+ const files=cls=>{const d=E("div","chess-files "+cls);for(const f of "abcdefgh")d.append(E("span","",f));return d};
+ const ranks=cls=>{const d=E("div","chess-ranks "+cls);for(const r of "87654321")d.append(E("span","",r));return d};
+ frame.append(files("top"),ranks("left"),grid,ranks("right"),files("bottom"));
+ const controls=E("div","row");controls.style.justifyContent="center";controls.append(newb);
+ M.append(back(),E("h2","","Chess"),msg,frame,controls);
+ newb.onclick=chess;
+ const isWhite=p=>p&&p===p.toUpperCase();
+ const sameSide=(a,b)=>a&&b&&isWhite(a)==isWhite(b);
+ function kingSquare(w){
+  const k=w?"K":"k";
+  return board.indexOf(k);
+ }
+ function attacked(sq,w){
+  for(let i=0;i<64;i++){
+   const p=board[i];if(!p||isWhite(p)==(w?true:false))continue;
+   if(p.toLowerCase()=="p"){
+    const dr=w?1:-1, r=Math.floor(i/8), c=i%8, tr=Math.floor(sq/8), tc=sq%8;
+    if(tr==r+dr&&Math.abs(tc-c)==1)return true;
+   }else if(p.toLowerCase()=="n"){
+    const dr=Math.abs(Math.floor(i/8)-Math.floor(sq/8)),dc=Math.abs(i%8-sq%8);if(dr*dc==2)return true;
+   }else if(p.toLowerCase()=="k"){
+    if(Math.max(Math.abs(Math.floor(i/8)-Math.floor(sq/8)),Math.abs(i%8-sq%8))==1)return true;
+   }else if(p.toLowerCase()=="b"||p.toLowerCase()=="q"||p.toLowerCase()=="r"){
+    const r=Math.floor(i/8),c=i%8,tr=Math.floor(sq/8),tc=sq%8,dr=tr-r,dc=tc-c;
+    const diag=Math.abs(dr)==Math.abs(dc),straight=dr==0||dc==0;
+    if((p.toLowerCase()=="b"&&!diag)||(p.toLowerCase()=="r"&&!straight)||(p.toLowerCase()=="q"&&!(diag||straight)))continue;
+    const sr=dr==0?0:Math.sign(dr),sc=dc==0?0:Math.sign(dc),rr=r+sr,cc=c+sc;let clear=true;
+    while(rr!=tr||cc!=tc){if(board[rr*8+cc]){clear=false;break}rr+=sr;cc+=sc}
+    if(clear)return true;
+   }
+  }
+  return false;
+ }
+ function inCheck(w){const k=kingSquare(w);return k>=0&&attacked(k,w);}
+ function rawMoves(from){
+  const p=board[from];if(!p)return[];
+  const r=Math.floor(from/8),c=from%8,w=isWhite(p),out=[];
+  const add=(tr,tc)=>{if(tr<0||tr>7||tc<0||tc>7)return false;const i=tr*8+tc;if(!board[i]){out.push(i);return true}if(!sameSide(p,board[i]))out.push(i);return false};
+  const pl=p.toLowerCase();
+  if(pl=="p"){const dr=w?-1:1,start=w?6:1;if(r+dr>=0&&r+dr<8&&!board[(r+dr)*8+c]){out.push((r+dr)*8+c);if(r==start&&!board[(r+2*dr)*8+c])out.push((r+2*dr)*8+c)}for(const dc of [-1,1]){const tr=r+dr,tc=c+dc;if(tr>=0&&tr<8&&tc>=0&&tc<8){const i=tr*8+tc;if(board[i]&&!sameSide(p,board[i]))out.push(i)}}}
+  else if(pl=="n"){for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])add(r+dr,c+dc)}
+  else if(pl=="k"){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)add(r+dr,c+dc)}
+  else{const dirs=pl=="b"?[[-1,-1],[-1,1],[1,-1],[1,1]]:pl=="r"?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
+   for(const [dr,dc] of dirs){let tr=r+dr,tc=c+dc;while(tr>=0&&tr<8&&tc>=0&&tc<8){const i=tr*8+tc;if(!board[i])out.push(i);else{if(!sameSide(p,board[i]))out.push(i);break}tr+=dr;tc+=dc}}}
+  return out;
+ }
+ function legalMoves(from){
+  const p=board[from];if(!p)return[];
+  const w=isWhite(p);
+  return rawMoves(from).filter(to=>{
+   const capture=board[to];board[to]=p;board[from]="";
+   const safe=!inCheck(w);board[from]=p;board[to]=capture;return safe;
+  });
+ }
+ function hasAnyMove(w){for(let i=0;i<64;i++)if(board[i]&&isWhite(board[i])==w&&legalMoves(i).length)return true;return false}
+ function draw(){
+  grid.textContent="";
+  const moves=selected>=0?legalMoves(selected):[];
+  for(let i=0;i<64;i++){
+   const r=Math.floor(i/8),c=i%8,p=board[i];
+   const canMove=moves.includes(i),isCapture=canMove&&p&&!sameSide(board[selected],p);
+   const sq=E("button","chess-square "+((r+c)%2?"dark":"light")+" "+(selected==i?"selected":"")+" "+(canMove?"move":"")+" "+(isCapture?"capture":""));
+   if(p)sq.append(E("span","chess-piece "+(isWhite(p)?"white":"black"),pieces[p]));
+   sq.setAttribute("aria-label",(p?pieces[p]+" ":"")+String.fromCharCode(97+c)+(8-r));
+   sq.onclick=()=>click(i);grid.append(sq);
+  }
+  const check=inCheck(white);
+  if(over)return;
+  msg.textContent=(white?"White":"Black")+" to move"+(check?" · Check!":"");
+ }
+ function click(i){
+  if(over)return;
+  const p=board[i];
+  if(selected>=0){
+   if(p&&isWhite(p)==white){selected=i;draw();SFX.play("move");return}
+   if(legalMoves(selected).includes(i)){
+    board[i]=board[selected];board[selected]="";
+    if(pieces[board[i]]&&board[i].toLowerCase()=="p"&&(i<8||i>=56))board[i]=white?"Q":"q";
+    white=!white;selected=-1;SFX.play("move");
+    if(!hasAnyMove(white)){over=true;const mate=inCheck(white);msg.textContent=mate?(white?"Black wins by checkmate":"White wins by checkmate"):"Draw";if(mate)win("Chess")}
+    else draw();
+    return;
+   }
+   selected=-1;
+  }else if(p&&isWhite(p)==white){selected=i;SFX.play("move")}
+  draw();
+ }
+ draw();
+ onkey=e=>{if(e.key==="Escape"){selected=-1;draw()}};
+}
 
 /* ---------- 2048 ---------- */
 function g2048(){clr();
