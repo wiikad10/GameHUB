@@ -619,6 +619,7 @@ function lobby(game,title,start){clr();
  M.append(back(),E("h2","",tr(title)+" · "+tr("Online")),E("p","mu","Create a room and share the code, or enter a friend’s code."));
  const r=E("div","row"),inp=E("input"),j=E("button","p","Join"),c=E("button","","Create room"),er=E("div","err");
  inp.placeholder=tr("Room code");inp.maxLength=6;r.append(inp,j,c);M.append(r,er);
+ if(game=="chess"){const local=E("button","","👥 Play locally");local.onclick=()=>chess();const lr=E("div","row");lr.append(local);M.append(lr)}
  const go=code=>{code=code.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(!code){er.textContent=tr("Enter a room code");inp.focus();return}er.textContent="";start(code)};
  j.onclick=()=>go(inp.value);c.onclick=()=>go(String(1000+Math.random()*9000|0));inp.onkeydown=e=>{if(e.key=="Enter")j.onclick()};
  if(AU){const f=E("div","box");f.append(E("b","","👥 Invite a friend"));const fl=E("div","fl");fl.dataset.game=game;let pc=String(1000+Math.random()*9000|0);fl.code=()=>pc;fl.go=go;f.append(fl);M.append(f);fillFriends(fl)}}
@@ -817,10 +818,7 @@ function snake(){clr();
  onkey=e=>{if(e.key===' '){e.preventDefault();pb.onclick();return}const m={ArrowLeft:[-1,0],a:[-1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowRight:[1,0],d:[1,0]}[e.key];if(m){e.preventDefault();set(...m)}};tick()}
 
 /* ---------- CHESS ---------- */
-function chessMenu(){clr();M.append(back(),E("h2","","Chess"),E("p","mu","Play locally on this device or create a room and invite a friend."));
- const local=E("button","p","👥 Play locally"),online=E("button","","🌐 Play in a room");
- local.onclick=()=>chess();online.onclick=()=>lobby("chess","Chess",chessOnline);
- const row=E("div","row");row.append(local,online);M.append(row)}
+function chessMenu(){lobby("chess","Chess",chessOnline)}
 async function chessOnline(code){clr();let dead=false;cleanup=()=>{dead=true};M.append(back(),E("h2","","Chess · Room "+code));
  const r=await room("chess",code);if(!r||dead){if(r)try{r.leave()}catch(e){}return}
  chess({r,code})}
