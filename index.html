@@ -238,7 +238,7 @@ function home(){clr();
   ["🔢","2048","Solo · slide & merge",g2048,"arcade",false],
   ["✊","Rock Paper Scissors","First to 3",rps,"arcade",false],
   ["❓","Trivia","Solo · 8 questions",trivia,"words",false],
-  ["♟️","Chess","Two players · local",chess,"online",false],
+  ["♟️","Chess","Two players · local or room",chessMenu,"online",true],
   ["🏷️","Logo Guess","Solo · clues",logoG,"words",false],
   ["⚽","Football Stars","Solo · clues",footG,"words",false],
   ["🍥","Anime Guess","Solo · clues",animeG,"words",false],
@@ -246,7 +246,7 @@ function home(){clr();
   ["🟦","Simon","Solo · repeat the pattern",simon,"arcade",false],
   ["➕","Math Rush","Solo · 30 seconds",mathRush,"arcade",false]
  ];
- G.forEach(g=>{if(g[3]&&["Mafia","XO","Connect 4","Draw & Guess"].includes(g[1])){const k={Mafia:["mafia",mafia],XO:["xo",xoOnline],"Connect 4":["c4",c4on],"Draw & Guess":["draw",drawGame]}[g[1]];G_ST[k[0]]=[g[1],k[1]]}});
+ G.forEach(g=>{if(g[3]&&["Mafia","XO","Connect 4","Draw & Guess","Chess"].includes(g[1])){const k={Mafia:["mafia",mafia],XO:["xo",xoOnline],"Connect 4":["c4",c4on],"Draw & Guess":["draw",drawGame],Chess:["chess",chessOnline]}[g[1]];G_ST[k[0]]=[g[1],k[1]]}});
  const totW=Object.values(S.wins).reduce((a,b)=>a+b,0);
  const hero=E("div","hero"),ht=E("div"),hs=E("div","stats"),wst=E("span","stat");
  ht.append(E("h2","",S.av+" "+tr("Welcome back")+", "+nm()),E("p","mu","Solo games and online games to play with friends."));
@@ -817,9 +817,18 @@ function snake(){clr();
  onkey=e=>{if(e.key===' '){e.preventDefault();pb.onclick();return}const m={ArrowLeft:[-1,0],a:[-1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowRight:[1,0],d:[1,0]}[e.key];if(m){e.preventDefault();set(...m)}};tick()}
 
 /* ---------- CHESS ---------- */
-function chess(){clr();
+function chessMenu(){clr();M.append(back(),E("h2","","Chess"),E("p","mu","Play locally on this device or create a room and invite a friend."));
+ const local=E("button","p","👥 Play locally"),online=E("button","","🌐 Play in a room");
+ local.onclick=()=>chess();online.onclick=()=>lobby("chess","Chess",chessOnline);
+ const row=E("div","row");row.append(local,online);M.append(row)}
+async function chessOnline(code){clr();let dead=false;cleanup=()=>{dead=true};M.append(back(),E("h2","","Chess · Room "+code));
+ const r=await room("chess",code);if(!r||dead){if(r)try{r.leave()}catch(e){}return}
+ chess({r,code})}
+function chess(roomCtx){
+ const online=!!roomCtx,r=online?roomCtx.r:null;
+ if(online)M.textContent="";else clr();
  const pieces={r:"♜",n:"♞",b:"♝",q:"♛",k:"♚",p:"♟",R:"♖",N:"♘",B:"♗",Q:"♕",K:"♔",P:"♙"};
- let board=[
+ const startBoard=[
   "r","n","b","q","k","b","n","r",
   "p","p","p","p","p","p","p","p",
   "","","","","","","","",
@@ -828,14 +837,19 @@ function chess(){clr();
   "","","","","","","","",
   "P","P","P","P","P","P","P","P",
   "R","N","B","Q","K","B","N","R"
- ],white=true,selected=-1,over=false;
- const msg=E("div","msg"),frame=E("div","chess-frame"),grid=E("div","chessboard"),newb=E("button","p","New game");
+ ];
+ let board=[...startBoard],white=true,selected=-1,over=false,result="",castle={K:true,Q:true,k:true,q:true};
+ const msg=E("div","msg"),top=E("div","pl"),frame=E("div","chess-frame"),grid=E("div","chessboard"),newb=E("button","p","New game");
  const files=cls=>{const d=E("div","chess-files "+cls);for(const f of "abcdefgh")d.append(E("span","",f));return d};
  const ranks=cls=>{const d=E("div","chess-ranks "+cls);for(const r of "87654321")d.append(E("span","",r));return d};
  frame.append(files("top"),ranks("left"),grid,ranks("right"),files("bottom"));
  const controls=E("div","row");controls.style.justifyContent="center";controls.append(newb);
- M.append(back(),E("h2","","Chess"),msg,frame,controls);
- newb.onclick=chess;
+ if(online)M.append(back(),E("h2","","Chess · Room "+roomCtx.code),roomBar("chess",roomCtx.code,r),top,msg,frame,controls);
+ else M.append(back(),E("h2","","Chess"),msg,frame,controls);
+ const me=()=>online?r.peers().find(p=>p.isMe)?.peer:null;
+ const active=()=>online?sorted(r).slice(0,2).map(p=>p.peer):[];
+ const playerColor=peer=>{const i=active().indexOf(peer);return i===0?true:i===1?false:null};
+ newb.onclick=()=>{if(!online)chess();else if(active().includes(me()))r.emit("g",{t:"rs"})};
  const isWhite=p=>p&&p===p.toUpperCase();
  const sameSide=(a,b)=>a&&b&&isWhite(a)==isWhite(b);
  function kingSquare(w){
@@ -864,6 +878,17 @@ function chess(){clr();
   return false;
  }
  function inCheck(w){const k=kingSquare(w);return k>=0&&attacked(k,w);}
+ function canCastle(w,kingside){
+  const row=w?7:0,king=w?"K":"k",rook=w?"R":"r",right=w?(kingside?"K":"Q"):(kingside?"k":"q");
+  const kingFrom=row*8+4,rookFrom=row*8+(kingside?7:0);
+  const empty=kingside?[row*8+5,row*8+6]:[row*8+1,row*8+2,row*8+3];
+  const path=kingside?[row*8+5,row*8+6]:[row*8+3,row*8+2];
+  if(!castle[right]||board[kingFrom]!=king||board[rookFrom]!=rook||!empty.every(i=>!board[i])||inCheck(w))return false;
+  board[kingFrom]="";
+  const safe=path.every(i=>{board[i]=king;const ok=!attacked(i,w);board[i]="";return ok});
+  board[kingFrom]=king;
+  return safe;
+ }
  function rawMoves(from){
   const p=board[from];if(!p)return[];
   const r=Math.floor(from/8),c=from%8,w=isWhite(p),out=[];
@@ -871,7 +896,10 @@ function chess(){clr();
   const pl=p.toLowerCase();
   if(pl=="p"){const dr=w?-1:1,start=w?6:1;if(r+dr>=0&&r+dr<8&&!board[(r+dr)*8+c]){out.push((r+dr)*8+c);if(r==start&&!board[(r+2*dr)*8+c])out.push((r+2*dr)*8+c)}for(const dc of [-1,1]){const tr=r+dr,tc=c+dc;if(tr>=0&&tr<8&&tc>=0&&tc<8){const i=tr*8+tc;if(board[i]&&!sameSide(p,board[i]))out.push(i)}}}
   else if(pl=="n"){for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])add(r+dr,c+dc)}
-  else if(pl=="k"){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)add(r+dr,c+dc)}
+  else if(pl=="k"){
+   for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)add(r+dr,c+dc);
+   if(from==(w?60:4)){if(canCastle(w,true))out.push(from+2);if(canCastle(w,false))out.push(from-2)}
+  }
   else{const dirs=pl=="b"?[[-1,-1],[-1,1],[1,-1],[1,1]]:pl=="r"?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
    for(const [dr,dc] of dirs){let tr=r+dr,tc=c+dc;while(tr>=0&&tr<8&&tc>=0&&tc<8){const i=tr*8+tc;if(!board[i])out.push(i);else{if(!sameSide(p,board[i]))out.push(i);break}tr+=dr;tc+=dc}}}
   return out;
@@ -880,13 +908,49 @@ function chess(){clr();
   const p=board[from];if(!p)return[];
   const w=isWhite(p);
   return rawMoves(from).filter(to=>{
+   if(board[to]==(w?"k":"K"))return false;
    const capture=board[to];board[to]=p;board[from]="";
    const safe=!inCheck(w);board[from]=p;board[to]=capture;return safe;
   });
  }
  function hasAnyMove(w){for(let i=0;i<64;i++)if(board[i]&&isWhite(board[i])==w&&legalMoves(i).length)return true;return false}
+ function applyMove(from,to,peer){
+  if(over||!Number.isInteger(from)||!Number.isInteger(to)||from<0||from>63||to<0||to>63)return false;
+  const p=board[from];
+  if(!p||isWhite(p)!==white||!legalMoves(from).includes(to))return false;
+  if(online&&playerColor(peer)!==white)return false;
+  const captured=board[to],isCastle=p.toLowerCase()=="k"&&Math.abs(to-from)==2;
+  const revokeRookRight=(piece,square)=>{
+   if(piece=="R"&&square==63)castle.K=false;
+   if(piece=="R"&&square==56)castle.Q=false;
+   if(piece=="r"&&square==7)castle.k=false;
+   if(piece=="r"&&square==0)castle.q=false;
+  };
+  revokeRookRight(p,from);revokeRookRight(captured,to);
+  if(p=="K"){castle.K=false;castle.Q=false}
+  if(p=="k"){castle.k=false;castle.q=false}
+  if(isCastle){
+   const rookFrom=to>from?from+3:from-4,rookTo=to>from?from+1:from-1;
+   board[rookTo]=board[rookFrom];board[rookFrom]="";
+  }
+  board[to]=p;board[from]="";
+  if(p.toLowerCase()=="p"&&(to<8||to>=56))board[to]=white?"Q":"q";
+  white=!white;selected=-1;SFX.play("move");
+  if(!hasAnyMove(white)){
+   over=true;const mate=inCheck(white);
+   result=mate?(white?"Black wins by checkmate":"White wins by checkmate"):"Draw";
+   if(mate&&(!online||playerColor(me())===!white))win("Chess");
+  }else result="";
+  draw();return true;
+ }
  function draw(){
   grid.textContent="";
+  if(online){
+   const ps=sorted(r),players=active();top.textContent="";
+   ps.forEach(p=>{const side=players.indexOf(p.peer),label=side==0?"White":side==1?"Black":"Spectator";
+    top.append(E("span","chip",label+" · "+p.presence.av+" "+p.presence.name+(p.isMe?" (you)":"")))});
+   newb.disabled=!players.includes(me());
+  }
   const moves=selected>=0?legalMoves(selected):[];
   for(let i=0;i<64;i++){
    const r=Math.floor(i/8),c=i%8,p=board[i];
@@ -896,21 +960,26 @@ function chess(){clr();
    sq.setAttribute("aria-label",(p?pieces[p]+" ":"")+String.fromCharCode(97+c)+(8-r));
    sq.onclick=()=>click(i);grid.append(sq);
   }
+  if(over){msg.textContent=result;return}
+  if(online){
+   const color=playerColor(me());
+   msg.textContent=active().length<2?"Waiting for a second player · share room code "+roomCtx.code:
+    color===null?"Spectating · "+(white?"White":"Black")+" to move":
+    (white?"White":"Black")+" to move"+(color===white?" (you)":" (waiting for opponent)");
+   return;
+  }
   const check=inCheck(white);
-  if(over)return;
   msg.textContent=(white?"White":"Black")+" to move"+(check?" · Check!":"");
  }
  function click(i){
   if(over)return;
+  if(online&&(active().length<2||playerColor(me())!==white))return;
   const p=board[i];
   if(selected>=0){
    if(p&&isWhite(p)==white){selected=i;draw();SFX.play("move");return}
    if(legalMoves(selected).includes(i)){
-    board[i]=board[selected];board[selected]="";
-    if(pieces[board[i]]&&board[i].toLowerCase()=="p"&&(i<8||i>=56))board[i]=white?"Q":"q";
-    white=!white;selected=-1;SFX.play("move");
-    if(!hasAnyMove(white)){over=true;const mate=inCheck(white);msg.textContent=mate?(white?"Black wins by checkmate":"White wins by checkmate"):"Draw";if(mate)win("Chess")}
-    else draw();
+    if(online)r.emit("g",{t:"mv",from:selected,to:i});
+    else applyMove(selected,i);
     return;
    }
    selected=-1;
@@ -918,6 +987,24 @@ function chess(){clr();
   draw();
  }
  draw();
+ if(online){
+  const offG=r.on("g",m=>{const d=m.data||{};
+   if(d.t=="mv")applyMove(d.from,d.to,m.peer);
+   else if(d.t=="rs"&&active().includes(m.peer)){board=[...startBoard];white=true;selected=-1;over=false;result="";castle={K:true,Q:true,k:true,q:true};draw()}
+   else if(d.t=="requestSync"&&active()[0]===me()&&m.peer!==me())r.emit("g",{t:"sync",board,white,over,result,castle});
+   else if(d.t=="sync"&&m.peer==active()[0]&&Array.isArray(d.board)&&d.board.length==64&&d.board.every(p=>typeof p=="string"&&(!p||"rnbqkpRNBQKP".includes(p)))&&typeof d.white=="boolean"&&typeof d.over=="boolean"&&typeof d.result=="string"&&d.castle&&["K","Q","k","q"].every(k=>typeof d.castle[k]=="boolean")){
+    board=d.board;white=d.white;over=d.over;result=d.result;castle=d.castle;selected=-1;draw()
+   }
+  });
+  let prev=new Set(sorted(r).map(p=>p.peer));
+  const offP=r.onPeers(()=>{const ps=sorted(r),joined=ps.some(p=>!prev.has(p.peer));
+   prev=new Set(ps.map(p=>p.peer));
+   if(joined&&active()[0]===me())r.emit("g",{t:"sync",board,white,over,result,castle});
+   draw();
+  });
+  r.emit("g",{t:"requestSync"});
+  cleanup=()=>{offG();offP();r.leave()};
+ }
  onkey=e=>{if(e.key==="Escape"){selected=-1;draw()}};
 }
 
@@ -959,5 +1046,5 @@ function trivia(){clr();
 
 acct();home();
 if(AU&&!hub)resume();
-(()=>{const m=location.hash.match(/^#room=(xo|c4|mafia|draw)-([A-Za-z0-9]{1,8})$/i);if(m&&G_ST[m[1].toLowerCase()])G_ST[m[1].toLowerCase()][1](m[2].toUpperCase())})();
+(()=>{const m=location.hash.match(/^#room=(xo|c4|mafia|draw|chess)-([A-Za-z0-9]{1,8})$/i);if(m&&G_ST[m[1].toLowerCase()])G_ST[m[1].toLowerCase()][1](m[2].toUpperCase())})();
 </script></body></html>
