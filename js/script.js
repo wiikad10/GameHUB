@@ -1242,4 +1242,4 @@ function trivia(){clr();
 
 acct();home();
 if(AU&&!hub)resume();
-(()=>{const m=location.hash.match(/^#room=(xo|c4|mafia|draw|chess|comp|monopoly)-([A-Za-z0-9]{1,8})$/i);if(m&&G_ST[m[1].toLowerCase()])G_ST[m[1].toLowerCase()][1](m[2].toUpperCase())})();
+(()=>{const m=location.hash.match(/^#room=(xo|c4|mafia|draw|chess|comp)-([A-Za-z0-9]{1,8})$/i);if(m&&G_ST[m[1].toLowerCase()])G_ST[m[1].toLowerCase()][1](m[2].toUpperCase())})();
