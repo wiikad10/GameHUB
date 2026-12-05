@@ -127,29 +127,31 @@ if($("#theme"))$("#theme").onclick=()=>applyTheme({auto:"dark",dark:"light",ligh
 $("#lang").onclick=()=>{setLang({en:"fr",fr:"ar",ar:"en"}[LANG]);acct();home()};$("#logo").onclick=home;$("#acct").onclick=profile;
 
 function home(){clr();
+ const extra=n=>()=>ExtraGames[n]({E,tr,win,bestScore,SFX,back:home});
  const G=[
   ["🔤","Word Guess","Solo · 5 letters",word,"words",false],
   ["🏳️","Flag Guesser","Solo · 10 rounds",flag,"words",false],
+   ["🗺️","Map Guesser","Solo · 10 rounds",mapGuesser,"words",false],
   ["🎬","Movie Names","Solo · emoji clues",movie,"words",false],
   ["⭕","XO","Computer or friend",xo,"online",true],
   ["🏆","Quiz Competition","Online · 6 rounds",()=>lobby("comp","Quiz Competition",competitionRoom),"online",true],
-  ["🕵️","Mafia","Online · 4+ players",()=>lobby("mafia","Mafia",mafia),"online",true],
+  ["🎲","Monopoly","Room · 2–8 players",MonopolyGame.menu,"online",true],
+  ["🕵️","Mafia","Online · 7 players",()=>lobby("mafia","Mafia",mafia),"online",true],
   ["🪢","Hangman","Solo · classic",hang,"words",false],
   ["🧠","Memory Match","Solo · 8 pairs",memory,"arcade",false],
   ["🔴","Connect 4","Computer or friend",c4,"online",true],
-  ["🐍","Snake","Solo · arcade",snake,"arcade",false],
-  ["🔢","2048","Solo · slide & merge",g2048,"arcade",false],
-  ["✊","Rock Paper Scissors","First to 3",rps,"arcade",false],
-  ["❓","Trivia","Solo · 8 questions",trivia,"words",false],
   ["♟️","Chess","Two players · local or room",chessMenu,"online",true],
   ["🏷️","Logo Guess","Solo · clues",logoG,"words",false],
   ["⚽","Football Stars","Solo · clues",footG,"words",false],
   ["🍥","Anime Guess","Solo · clues",animeG,"words",false],
   ["🎨","Draw & Guess","Online · 2+ players",()=>lobby("draw","Draw & Guess",drawGame),"online",true],
   ["🟦","Simon","Solo · repeat the pattern",simon,"arcade",false],
-  ["➕","Math Rush","Solo · 30 seconds",mathRush,"arcade",false]
+  ["💣","Minesweeper","Solo · clear the grid",extra("minesweeper"),"arcade",false],
+  ["⚫","Reversi","Solo · vs computer",extra("reversi"),"arcade",false],
+  ["🔲","15 Puzzle","Solo · slide the tiles",extra("puzzle15"),"arcade",false],
+  ["🔠","Word Scramble","Solo · 10 words",extra("wordScramble"),"words",false]
  ];
- G.forEach(g=>{if(g[3]&&["Mafia","XO","Connect 4","Draw & Guess","Chess"].includes(g[1])){const k={Mafia:["mafia",mafia],XO:["xo",xoOnline],"Connect 4":["c4",c4on],"Draw & Guess":["draw",drawGame],Chess:["chess",chessOnline]}[g[1]];G_ST[k[0]]=[g[1],k[1]]}});
+ G.forEach(g=>{if(g[3]&&["Mafia","XO","Connect 4","Draw & Guess","Chess","Monopoly"].includes(g[1])){const k={Mafia:["mafia",mafia],XO:["xo",xoOnline],"Connect 4":["c4",c4on],"Draw & Guess":["draw",drawGame],Chess:["chess",chessOnline],Monopoly:["monopoly",MonopolyGame.online]}[g[1]];G_ST[k[0]]=[g[1],k[1]]}});
  G_ST.comp=["Quiz Competition",competitionRoom];
  const totW=Object.values(S.wins).reduce((a,b)=>a+b,0);
  const hero=E("div","hero"),ht=E("div"),hs=E("div","stats"),wst=E("span","stat");
@@ -283,8 +285,73 @@ GD.flag.push(
 const li=()=>({en:0,fr:1,ar:2})[LANG];
 const svgF=(s,w)=>{const e=document.createElement('span');e.innerHTML='<svg viewBox="0 0 90 60" width="'+w+'" style="border:1px solid #8884;border-radius:4px;display:block;margin:auto">'+s+'</svg>';return e};
 Object.assign(T,{"Logo Guess": {"fr": "Devine le Logo", "ar": "خمّن الشعار"}, "Football Stars": {"fr": "Stars du Foot", "ar": "نجوم كرة القدم"}, "Anime Guess": {"fr": "Devine l’Anime", "ar": "خمّن الأنمي"}, "Draw & Guess": {"fr": "Dessine & Devine", "ar": "ارسم وخمّن"}, "Simon": {"fr": "Simon", "ar": "سايمون"}, "Math Rush": {"fr": "Calcul Rapide", "ar": "سباق الحساب"}, "Solo · clues": {"fr": "Solo · indices", "ar": "فردي · تلميحات"}, "Online · 2+ players": {"fr": "En ligne · 2+ joueurs", "ar": "أونلاين · لاعبان فأكثر"}, "Solo · repeat the pattern": {"fr": "Solo · répète la séquence", "ar": "فردي · كرّر النمط"}, "Solo · 30 seconds": {"fr": "Solo · 30 secondes", "ar": "فردي · 30 ثانية"}, "💡 Another clue": {"fr": "💡 Un autre indice", "ar": "💡 تلميح آخر"}, "Start game": {"fr": "Lancer la partie", "ar": "ابدأ اللعبة"}, "Need at least 2 players": {"fr": "Il faut 2 joueurs minimum", "ar": "يلزم لاعبان على الأقل"}, "Waiting for friends… share the code": {"fr": "En attente d’amis… partage le code", "ar": "بانتظار الأصدقاء… شارك الرمز"}, "Type your guess": {"fr": "Écris ta réponse", "ar": "اكتب تخمينك"}, "Guess": {"fr": "Deviner", "ar": "خمّن"}, "Skip": {"fr": "Passer", "ar": "تخطَّ"}, "Clear": {"fr": "Effacer", "ar": "مسح"}, "✏️ Your word:": {"fr": "✏️ Ton mot :", "ar": "✏️ كلمتك:"}, "is drawing": {"fr": "dessine", "ar": "يرسم"}, "guessed it!": {"fr": "a trouvé !", "ar": "خمّن الكلمة!"}, "The word was": {"fr": "Le mot était", "ar": "الكلمة كانت"}, "Game over": {"fr": "Partie terminée", "ar": "انتهت اللعبة"}, "Watch & guess!": {"fr": "Regarde et devine !", "ar": "شاهد وخمّن!"}, "Level": {"fr": "Niveau", "ar": "المستوى"}, "Watch…": {"fr": "Regarde…", "ar": "شاهد…"}, "Your turn!": {"fr": "À toi !", "ar": "دورك!"}, "Time": {"fr": "Temps", "ar": "الوقت"}, "Answer": {"fr": "Réponse", "ar": "الجواب"}});
+Object.assign(T,{"Map Guesser":{fr:"Devine la carte",ar:"خمّن الدولة من الخريطة"},"What country is this?":{fr:"Quel est ce pays ?",ar:"ما هذه الدولة؟"},"Country outline":{fr:"Contour du pays",ar:"حدود الدولة"},"Correct!":{fr:"Correct !",ar:"صحيح!"},"Not quite — it was":{fr:"Pas tout à fait — c’était",ar:"ليس تماماً — كانت"}});
+Object.assign(T,{"Minesweeper":{fr:"Démineur",ar:"كاسحة الألغام"},"Sudoku":{fr:"Sudoku",ar:"سودوكو"},"Reversi":{fr:"Reversi",ar:"ريفيرسي"},"Mastermind":{fr:"Mastermind",ar:"ماسترمايند"},"15 Puzzle":{fr:"Puzzle 15",ar:"لغز 15"},"Battleship":{fr:"Bataille navale",ar:"سفينة حربية"},"Word Scramble":{fr:"Mots mélangés",ar:"كلمات مبعثرة"},"Solo · clear the grid":{fr:"Solo · vide la grille",ar:"فردي · اكشف الشبكة"},"Solo · number puzzle":{fr:"Solo · puzzle de chiffres",ar:"فردي · لغز أرقام"},"Solo · vs computer":{fr:"Solo · contre l’ordinateur",ar:"فردي · ضد الحاسوب"},"Solo · crack the code":{fr:"Solo · décode le code",ar:"فردي · اكسر الرمز"},"Solo · slide the tiles":{fr:"Solo · fais glisser les tuiles",ar:"فردي · حرّك المربعات"},"Solo · 10 words":{fr:"Solo · 10 mots",ar:"فردي · 10 كلمات"}});
 
+Object.assign(T,{"Monopoly":{fr:"Monopoly",ar:"مونوبولي"},"Room · 2–4 players":{fr:"Salle · 2–4 joueurs",ar:"غرفة · 2–4 لاعبين"},"Play locally":{fr:"Jouer en local",ar:"العب محلياً"},"Set up a local game":{fr:"Configurer une partie locale",ar:"إعداد لعبة محلية"},"Number of players":{fr:"Nombre de joueurs",ar:"عدد اللاعبين"},"Roll dice":{fr:"Lancer les dés",ar:"ارمِ النرد"},"Roll again":{fr:"Relancer les dés",ar:"أعد رمي النرد"},"End turn":{fr:"Terminer le tour",ar:"إنهاء الدور"},"Build a house":{fr:"Construire une maison",ar:"ابنِ منزلاً"},"Pay $50 and leave jail":{fr:"Payer 50 $ pour sortir de prison",ar:"ادفع 50$ للخروج من السجن"},"Your turn":{fr:"À ton tour",ar:"دورك"},"Roll 2 dice to begin.":{fr:"Lance 2 dés pour commencer.",ar:"ارمِ نردين للبدء."},"Only the host can start the game.":{fr:"Seul l’hôte peut lancer la partie.",ar:"يمكن للمضيف فقط بدء اللعبة."},"Waiting for the host to start…":{fr:"En attente du lancement par l’hôte…",ar:"بانتظار بدء المضيف…"},"Waiting for players… share the code":{fr:"En attente de joueurs… partage le code",ar:"بانتظار اللاعبين… شارك الرمز"},"Pass and play locally":{fr:"Jouer à tour de rôle en local",ar:"العبوا بالتناوب محلياً"},"Current player":{fr:"Joueur actuel",ar:"اللاعب الحالي"},"Property portfolio":{fr:"Portefeuille immobilier",ar:"الممتلكات"},"Buy property":{fr:"Acheter la propriété",ar:"اشترِ العقار"}});
+Object.assign(T,{"Online · 7 players":{fr:"En ligne · 7 joueurs",ar:"أونلاين · 7 لاعبين"}});
+Object.assign(T,{"Room · 2–8 players":{fr:"Salle · 2–8 joueurs",ar:"غرفة · 2–8 لاعبين"},"Tap a property to inspect it. On your turn, buy any unowned property you can afford.":{fr:"Touchez une propriété pour la consulter. À votre tour, achetez tout bien libre que vous pouvez payer.",ar:"المس عقاراً لعرض تفاصيله. في دورك، اشترِ أي عقار غير مملوك تستطيع دفع ثمنه."},"Property":{fr:"Propriété",ar:"عقار"},"Transit":{fr:"Transport",ar:"نقل"},"Utility":{fr:"Service public",ar:"مرفق"},"Base rent":{fr:"Loyer de base",ar:"الإيجار الأساسي"},"Improved rent up to":{fr:"Loyer amélioré jusqu’à",ar:"الإيجار بعد التطوير حتى"},"Owned by":{fr:"Propriété de",ar:"مملوك لـ"},"Not enough money":{fr:"Fonds insuffisants",ar:"المال لا يكفي"},"short by":{fr:"il manque",ar:"ينقصك"},"Available for purchase.":{fr:"Disponible à l’achat.",ar:"متاح للشراء."},"Available — wait for your turn to buy.":{fr:"Disponible — attends ton tour pour acheter.",ar:"متاح — انتظر دورك للشراء."}});
+Object.assign(T,{"Player":{fr:"Joueur",ar:"لاعب"},"properties":{fr:"propriétés",ar:"عقارات"},"Bankrupt":{fr:"Faillite",ar:"مفلس"},"Total":{fr:"Total",ar:"المجموع"},"spectators":{fr:"spectateurs",ar:"متفرجون"},"In jail":{fr:"En prison",ar:"في السجن"},"No active players.":{fr:"Aucun joueur actif.",ar:"لا يوجد لاعبون نشطون."},"No properties yet.":{fr:"Aucune propriété pour le moment.",ar:"لا توجد عقارات بعد."},"Waiting for":{fr:"En attente de",ar:"بانتظار"},"Winner":{fr:"Vainqueur",ar:"الفائز"}});
 /* ---------- FLAG GUESSER (SVG flags) ---------- */
+function mapGuesser(){
+ clr();
+ let active=true;
+ cleanup=()=>{active=false};
+ M.append(back(),E("h2","","Map Guesser"));
+ const questions=shuf(MAPS).slice(0,10),ci=li();
+ let i=0,sc=0;
+ const box=E("div");
+ M.append(box);
+ function next(){
+  box.textContent="";
+  if(i===questions.length){
+   box.append(E("h2","",tr("Score")+": "+sc+"/10"));
+   if(sc>=7)win("Map Guesser");
+   const again=E("button","p","Play again");
+   again.onclick=mapGuesser;
+   box.append(again);
+   return;
+  }
+  const q=questions[i],choices=shuf([q,...shuf(MAPS.filter(x=>x!==q)).slice(0,3)]);
+  box.append(E("div","mu",tr("Round")+" "+(i+1)+"/10 · "+tr("Score")+" "+sc));
+  box.append(E("div","mu",tr("What country is this?")));
+  const picture=E("div","map-picture");
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 1000 650");
+  svg.setAttribute("role","img");
+  svg.setAttribute("aria-label",tr("Country outline"));
+  const shape=document.createElementNS("http://www.w3.org/2000/svg","path");
+  shape.setAttribute("d",q.d);
+  svg.append(shape);
+  picture.append(svg);
+  box.append(picture);
+  const options=E("div","opts"),message=E("p","msg");
+  choices.forEach(country=>{
+   const button=E("button","",country.n[ci]);
+   button.onclick=()=>{
+    [...options.children].forEach((choice,index)=>{
+     choice.disabled=true;
+     if(choices[index]===q)choice.className="ok";
+    });
+    if(country===q){
+     sc++;
+     SFX.play("ok");
+     message.textContent=tr("Correct!");
+    }else{
+     button.className="no";
+     SFX.play("bad");
+     message.textContent=tr("Not quite — it was")+" "+q.n[ci];
+    }
+    i++;
+    setTimeout(()=>{if(active)next()},900);
+   };
+   options.append(button);
+  });
+  box.append(options,message);
+ }
+ next();
+}
+
 function flag(mode){clr();M.append(back(),E("h2","","Flag Guesser"));
  if(!mode){const r=E("div","row");[["🏳️ Guess the country","c"],["🌍 Guess the flag","f"]].forEach(([t,m])=>{const b=E("button","p",t);b.onclick=()=>flag(m);r.append(b)});M.append(r);return}
  const C=GD.flag,Q=shuf(C).slice(0,10),ci=li();let i=0,sc=0;const box=E("div");M.append(box);
@@ -783,58 +850,77 @@ async function xoOnline(code){clr();let dead=false;cleanup=()=>{dead=true};M.app
 /* ---------- MAFIA ---------- */
 async function mafia(code){clr();let dead=false;cleanup=()=>{dead=true};M.append(back(),E("h2","","Mafia · Room "+code));
  const r=await room("mafia",code);if(!r||dead){if(r)try{r.leave()}catch(e){}return}
- let pd="",st={phase:"lobby",host:"",alive:[],names:{},day:0,msg:"",winner:"",roles:null},my="",acted="",H={roles:{},kill:null,save:null,votes:{}};
+ let pd="",my="",myResult="",myPartners=[],acted="",st={phase:"lobby",host:"",alive:[],names:{},day:0,msg:"",winner:"",roles:null};
+ const H={roles:{},killVotes:{},save:null,inspect:null,votes:{},acted:{}};
  const meP=()=>r.peers().find(p=>p.isMe),me=()=>meP()?.peer,host=()=>st.host||sorted(r)[0]?.peer,isHost=()=>host()==me();
  const nmOf=p=>st.names[p]||r.peers().find(x=>x.peer==p)?.presence?.name||"Player";
  const top=E("div","pl"),info=E("div","box"),act=E("div"),log=E("p","msg");M.append(roomBar("mafia",code,r),top,info,act,log);
- const say=d=>r.emit("g",d),pub=()=>say({t:"st",st});
- const alive=p=>st.alive.includes(p);
+ const say=d=>r.emit("g",d),pub=()=>say({t:"st",st}),alive=p=>st.alive.includes(p);
  function check(){const al=st.alive,mf=al.filter(p=>H.roles[p]=="mafia").length;
   if(!mf)return"Villagers";if(mf>=al.length-mf)return"Mafia";return""}
- function begin(){const ps=sorted(r).map(p=>p.peer);if(ps.length<4)return;const o=shuf(ps),nM=ps.length>=7?2:1;H.roles={};
-  o.forEach((p,i)=>H.roles[p]=i<nM?"mafia":i==nM?"doctor":"villager");
-  st={phase:"night",host:me(),alive:ps,names:Object.fromEntries(ps.map(p=>[p,nmOf(p)])),day:1,msg:"Night 1 falls. The town sleeps…",winner:"",roles:null};
-  Object.entries(H.roles).forEach(([p,ro],k)=>setTimeout(()=>say({t:"role",to:p,role:ro}),k*80));
-  H.kill=H.save=null;H.votes={};setTimeout(pub,ps.length*80+100)}
+ function begin(){const ps=sorted(r).map(p=>p.peer);if(ps.length!=7)return;const o=shuf(ps),roles=["mafia","mafia","detective","doctor","villager","villager","villager"];
+  H.roles={};o.forEach((p,i)=>H.roles[p]=roles[i]);H.killVotes={};H.save=null;H.inspect=null;H.votes={};H.acted={};
+  myResult="";pd="";st={phase:"night",host:me(),alive:ps,names:Object.fromEntries(ps.map(p=>[p,nmOf(p)])),day:1,msg:"Night 1 falls. The town sleeps…",winner:"",roles:null};
+  Object.entries(H.roles).forEach(([p,ro],k)=>{const partners=ro=="mafia"?Object.keys(H.roles).filter(x=>x!=p&&H.roles[x]=="mafia"):[];setTimeout(()=>say({t:"role",to:p,role:ro,partners}),k*80)});
+  setTimeout(pub,ps.length*80+100)}
  function end(w){st.phase="over";st.winner=w;st.roles=H.roles;pub()}
- function night(){const doc=Object.keys(H.roles).find(p=>H.roles[p]=="doctor"),dAl=doc&&alive(doc);
-  if(H.kill&&(!dAl||H.save)){const v=H.kill!==H.save?H.kill:null;
-   if(v)st.alive=st.alive.filter(p=>p!=v);st.msg=v?"☠️ "+nmOf(v)+" was killed in the night.":"🛡️ Nobody died tonight — the doctor saved someone!";
-   const w=check();if(w)return end(w);st.phase="day";H.votes={};pub()}}
- function dayEnd(){if(Object.keys(H.votes).length<st.alive.length)return;const c={};Object.values(H.votes).forEach(v=>c[v]=(c[v]||0)+1);
-  const mx=Math.max(...Object.values(c)),t=Object.keys(c).filter(k=>c[k]==mx);
-  if(t.length==1){st.alive=st.alive.filter(p=>p!=t[0]);st.msg="🗳️ "+nmOf(t[0])+" was voted out. They were "+H.roles[t[0]]+".";}else st.msg="🗳️ Tie — nobody was voted out.";
-  const w=check();if(w)return end(w);st.phase="night";st.day++;st.msg+=" Night "+st.day+" falls…";H.kill=H.save=null;pub()}
+ function night(){if(st.phase!="night")return;
+  const nightRoles=st.alive.filter(p=>["mafia","doctor","detective"].includes(H.roles[p]));
+  if(nightRoles.some(p=>!H.acted[p]))return;
+  const counts={};Object.entries(H.killVotes).forEach(([p,v])=>{if(alive(p)&&H.roles[p]=="mafia"&&alive(v)&&H.roles[v]!="mafia")counts[v]=(counts[v]||0)+1});
+  const max=Math.max(0,...Object.values(counts)),targets=Object.keys(counts).filter(p=>counts[p]==max&&max>0),victim=targets.length==1?targets[0]:null;
+  if(victim&&victim!=H.save){st.alive=st.alive.filter(p=>p!=victim);st.msg="☠️ "+nmOf(victim)+" was killed in the night."}
+  else st.msg=victim?"🛡️ Nobody died tonight — the doctor saved someone!":"🌙 The Mafia could not agree. Nobody died tonight.";
+  const detective=nightRoles.find(p=>H.roles[p]=="detective");
+  if(detective&&alive(detective)&&H.inspect&&alive(H.inspect))say({t:"investigation",to:detective,target:nmOf(H.inspect),isMafia:H.roles[H.inspect]=="mafia"});
+  const w=check();if(w)return end(w);st.phase="day";H.votes={};H.acted={};pub()}
+ function dayEnd(){if(st.phase!="day"||Object.keys(H.votes).length<st.alive.length)return;
+  const counts={};Object.values(H.votes).forEach(v=>counts[v]=(counts[v]||0)+1);
+  const max=Math.max(0,...Object.values(counts)),targets=Object.keys(counts).filter(p=>counts[p]==max&&max>0);
+  if(targets.length==1&&max>st.alive.length/2){const out=targets[0];st.alive=st.alive.filter(p=>p!=out);st.msg="🗳️ "+nmOf(out)+" was voted out. They were "+H.roles[out]+"."}
+  else st.msg=targets.length>1?"🗳️ Tie — nobody was voted out.":"🗳️ No majority — nobody was voted out.";
+  const w=check();if(w)return end(w);st.phase="night";st.day++;st.msg+=" Night "+st.day+" falls…";H.killVotes={};H.save=null;H.inspect=null;H.acted={};pub()}
  const offG=r.on("g",m=>{const d=m.data||{};
-  if(d.t=="st"&&m.peer==host()){st=d.st;draw()}
-  else if(d.t=="role"&&d.to==me()&&m.peer==host()){my=d.role;draw()}
-  else if(d.t=="act"&&isHost()&&alive(m.peer)){const ro=H.roles[m.peer];
-   if(st.phase=="night"&&d.k=="kill"&&ro=="mafia"&&alive(d.to)){H.kill=d.to;night()}
-   else if(st.phase=="night"&&d.k=="save"&&ro=="doctor"&&alive(d.to)){H.save=d.to;night()}
-   else if(st.phase=="day"&&d.k=="vote"&&alive(d.to)&&d.to!=m.peer){H.votes[m.peer]=d.to;dayEnd()}}});
+  if(d.t=="st"&&m.peer==host()){if(d.st.phase=="night"&&d.st.day!=st.day)myResult="";st=d.st;draw()}
+  else if(d.t=="role"&&d.to==me()&&m.peer==host()){my=d.role;myPartners=Array.isArray(d.partners)?d.partners:[];acted="";draw()}
+  else if(d.t=="investigation"&&d.to==me()&&m.peer==host()){myResult=d.target+" is "+(d.isMafia?"Mafia":"not Mafia")+".";draw()}
+  else if(d.t=="act"&&isHost()&&alive(m.peer)&&!H.acted[m.peer]){
+   const ro=H.roles[m.peer],target=d.to;
+   if(st.phase=="night"&&d.k=="kill"&&ro=="mafia"&&alive(target)&&H.roles[target]!="mafia"){H.killVotes[m.peer]=target;H.acted[m.peer]=true;night()}
+   else if(st.phase=="night"&&d.k=="save"&&ro=="doctor"&&alive(target)){H.save=target;H.acted[m.peer]=true;night()}
+   else if(st.phase=="night"&&d.k=="inspect"&&ro=="detective"&&alive(target)&&target!=m.peer){H.inspect=target;H.acted[m.peer]=true;night()}
+   else if(st.phase=="day"&&d.k=="vote"&&alive(target)&&target!=m.peer){H.votes[m.peer]=target;H.acted[m.peer]=true;dayEnd()}
+  }});
  function draw(){top.textContent="";const ps=st.phase=="lobby"?sorted(r).map(p=>p.peer):st.names&&Object.keys(st.names);
   ps.forEach(p=>{const x=r.peers().find(y=>y.peer==p),c=E("span","chip"+(st.phase!="lobby"&&!alive(p)?" dead":""),(x?.presence?.av||"👤")+" "+nmOf(p)+(p==me()?" (you)":""));top.append(c)});
   info.textContent="";act.textContent="";const key=st.phase+st.day;if(acted!=key&&!(st.phase=="night"||st.phase=="day"))acted="";
   log.textContent="";
-  if(st.phase=="lobby"){info.append(E("b","","Lobby"),E("p","mu","Need 4+ players. Share code "+code+". The first player to join is the host."));
-   if(isHost()){const b=E("button","p","Start game");b.disabled=sorted(r).length<4;b.onclick=begin;act.append(b)}else act.append(E("p","msg","Waiting for the host to start…"))}
-  else{const ro=my?{mafia:"🔪 Mafia — eliminate the town",doctor:"🩺 Doctor — save one person each night",villager:"🏘️ Villager — find the mafia"}[my]:"👀 Spectating";
+  if(st.phase=="lobby"){const count=sorted(r).length;info.append(E("b","","Lobby"),E("p","mu","Exactly 7 players required: 2 Mafia, 1 Detective, 1 Doctor, and 3 Villagers. Share code "+code+"."));
+   info.append(E("p","msg","Players in room: "+count+"/7"));
+   if(isHost()){const b=E("button","p","Start game");b.disabled=count!=7;b.onclick=begin;act.append(b)}else act.append(E("p","msg","Waiting for the host to start…"))}
+  else{const ro=my?{mafia:"🔪 Mafia — agree with your partner on one victim each night",doctor:"🩺 Doctor — protect one player each night",detective:"🕵️ Detective — investigate one player each night",villager:"🏘️ Villager — find and vote out the Mafia"}[my]:"👀 Spectating";
    info.append(E("b","",ro),E("p","",st.msg||""));
+   if(my=="mafia"&&myPartners.length)info.append(E("p","mu","Your Mafia partner: "+myPartners.map(nmOf).join(", ")));
+   if(myResult)info.append(E("p","msg","🔎 "+myResult));
    if(st.phase=="over"){info.append(E("h2","",st.winner+" win! 🎉"),E("div","mu",Object.entries(st.roles).map(([p,x])=>nmOf(p)+": "+x).join(" · ")));
-    if(my&&pd!=st.msg+st.day&&((st.winner=="Mafia")==(my=="mafia"))){pd=st.msg+st.day;win("Mafia")}if(isHost()){const b=E("button","p","Play again");b.onclick=begin;act.append(b)}}
+    if(my&&pd!=st.msg+st.day){pd=st.msg+st.day;if((st.winner=="Mafia")==(my=="mafia"))win("Mafia")}if(isHost()){const b=E("button","p","Play again");b.onclick=begin;act.append(b)}}
    else if(my&&alive(me())){const chooser=(label,k,list)=>{act.append(E("p","",label));const d=E("div","opts");
      if(acted==key){act.append(E("p","msg","Done — waiting for others…"));return}
      list.forEach(p=>{const b=E("button","",nmOf(p));b.onclick=()=>{acted=key;say({t:"act",k,to:p});draw()};d.append(b)});act.append(d)};
     const al=st.alive;
-    if(st.phase=="night"){if(my=="mafia")chooser("Choose your victim:","kill",al.filter(p=>p!=me()));else if(my=="doctor")chooser("Choose who to protect:","save",al);else act.append(E("p","msg","😴 You sleep through the night…"))}
-    else chooser("Vote to eliminate someone:","vote",al.filter(p=>p!=me()))}
+    if(st.phase=="night"){
+     if(my=="mafia")chooser("Vote with your Mafia partner on one victim:","kill",al.filter(p=>p!=me()&&!myPartners.includes(p)));
+     else if(my=="doctor")chooser("Choose one player to protect:","save",al);
+     else if(my=="detective")chooser("Choose one player to investigate:","inspect",al.filter(p=>p!=me()));
+     else act.append(E("p","msg","😴 You sleep through the night…"))}
+    else chooser("Vote to eliminate one player:","vote",al.filter(p=>p!=me()))}
    else act.append(E("p","msg","You’re out — watch the rest unfold."))}}
  let prevP=new Set(sorted(r).map(p=>p.peer));
  const off=r.onPeers(()=>{const cur=sorted(r);
   if(isHost()&&st.phase!="lobby"){
    if(cur.some(p=>!prevP.has(p.peer)))pub();
    if(st.phase=="night"||st.phase=="day"){const live=new Set(cur.map(p=>p.peer)),gone=st.alive.filter(p=>!live.has(p));
-    if(gone.length){st.alive=st.alive.filter(p=>live.has(p));gone.forEach(p=>{delete H.votes[p];st.msg=(st.msg?st.msg+" · ":"")+"🚪 "+nmOf(p)+" "+tr("left the game")});
+    if(gone.length){st.alive=st.alive.filter(p=>live.has(p));gone.forEach(p=>{delete H.votes[p];delete H.killVotes[p];delete H.acted[p];st.msg=(st.msg?st.msg+" · ":"")+"🚪 "+nmOf(p)+" "+tr("left the game")});
      const w=check();if(w)end(w);else if(st.phase=="night")night();else dayEnd();pub()}}
   }
   prevP=new Set(cur.map(p=>p.peer));draw()});
@@ -1156,4 +1242,4 @@ function trivia(){clr();
 
 acct();home();
 if(AU&&!hub)resume();
-(()=>{const m=location.hash.match(/^#room=(xo|c4|mafia|draw|chess|comp)-([A-Za-z0-9]{1,8})$/i);if(m&&G_ST[m[1].toLowerCase()])G_ST[m[1].toLowerCase()][1](m[2].toUpperCase())})();
+(()=>{const m=location.hash.match(/^#room=(xo|c4|mafia|draw|chess|comp|monopoly)-([A-Za-z0-9]{1,8})$/i);if(m&&G_ST[m[1].toLowerCase()])G_ST[m[1].toLowerCase()][1](m[2].toUpperCase())})();
